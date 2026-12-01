@@ -37,17 +37,14 @@ var chromeHeaders = http.Header{
 }
 
 func needsStatic(r Request, doc *Document, err error) bool {
-	// Static HTML cannot satisfy a selector the browser was still waiting for.
 	if err != nil {
 		return r.WaitSelector == "" && !strings.Contains(err.Error(), "RobotsBlocked")
 	}
 	return doc.Metadata.StatusCode >= 400 || challenged(doc) || crashed(doc)
 }
 
-// crashPhrases are the error screens frameworks render when their scripts throw in the browser.
 var crashPhrases = []string{"this page couldn't load", "application error: a client-side exception has occurred"}
 
-// crashed reports whether a short page is a framework's client-side error screen rather than the server's HTML.
 func crashed(doc *Document) bool {
 	if len(doc.Markdown) > 2000 {
 		return false
@@ -64,7 +61,6 @@ func crashed(doc *Document) bool {
 var challengePhrases = []string{"access denied", "attention required", "just a moment", "verify you are a human",
 	"are you a robot", "are you human", "captcha", "unusual traffic", "request blocked"}
 
-// challenged reports whether a short page looks like a bot challenge served with a success status.
 func challenged(doc *Document) bool {
 	if len(doc.Markdown) > 2000 {
 		return false
@@ -78,7 +74,6 @@ func challenged(doc *Document) bool {
 	return false
 }
 
-// fetchStatic fetches a page with Chrome's TLS and HTTP/2 fingerprint and converts its HTML without running scripts.
 func (b *Browser) fetchStatic(ctx context.Context, r Request) (*Document, error) {
 	client, err := tls_client.NewHttpClient(tls_client.NewNoopLogger(),
 		tls_client.WithClientProfile(profiles.Chrome_146), tls_client.WithDialer(*publicDialer(b.AllowPrivate)),
@@ -200,7 +195,6 @@ func contains(n *html.Node, selectors []string) bool {
 	return found
 }
 
-// strip removes the same nodes the browser extraction removes.
 func strip(n *html.Node, main bool) {
 	for c := n.FirstChild; c != nil; {
 		next := c.NextSibling

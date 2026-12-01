@@ -26,7 +26,6 @@ select = importlib.import_module("06_select")
 ROOT = OUT.parent
 BASE = OUT / "base_v1.csv"
 VERSION, UPDATED, CREATED = "1.1", "2026-10-29", "2026-10-27"
-# Publisher location the pages don't state, confirmed by the publisher: domain -> (country, region).
 PUBLISHERS = {"tulipfarm.ai": ("US", "North America")}
 
 
@@ -101,7 +100,6 @@ def choose_drops(base, added, q):
     keys = {r["url"]: bucket_keys(r) for r in rows}
     mins, caps = limits(q, base)
     count = collections.Counter(k for r in rows for k in keys[r["url"]])
-    # a bucket v1 left short of its minimum may not fall below its v1 count
     before = collections.Counter(k for r in base for k in keys[r["url"]])
     floor = {k: min(v, before[k]) for k, v in mins.items()}
     need = collections.Counter(r["split"] for r in added)
@@ -111,10 +109,7 @@ def choose_drops(base, added, q):
         return r["review"] != "human" and all(count[k] - 1 >= floor[k] for k in keys[r["url"]] if k in floor)
 
     def score(r):
-        # rows over a cap go first; then rows whose tightest bucket has the most room, so scarce buckets keep their
-        # slack for later drops; then rows from the most over-filled buckets overall
         ks = [k for k in keys[r["url"]] if k in mins]
-        # measured against v1's own count, so buckets v1 already left a row over their cap are not drained
         over_cap = sum(max(0, count[k] - max(caps[k], before[k])) for k in keys[r["url"]] if k in caps)
         room = min((count[k] - floor[k] for k in ks if not k.startswith("language:")), default=10 ** 6)
         surplus = sum((count[k] - mins[k]) / mins[k] for k in ks)

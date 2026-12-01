@@ -99,7 +99,7 @@ def scrape(endpoint, engine, url, timeout_ms):
             code, raw = resp.status, resp.read()
     except urllib.error.HTTPError as e:
         code, raw = e.code, e.read()
-    except Exception as e:  # network errors and client timeouts count as failed scrapes
+    except Exception as e:
         return {"latency_ms": (time.monotonic() - start) * 1000, "status_code": None, "error": f"{type(e).__name__}: {e}", "content": None}
     latency = (time.monotonic() - start) * 1000
     try:
@@ -107,7 +107,6 @@ def scrape(endpoint, engine, url, timeout_ms):
     except ValueError:
         return {"latency_ms": latency, "status_code": code, "error": f"non-JSON response ({code})", "content": None}
     if engine == "crawl4ai":
-        # /md reports no upstream status code; a successful render counts as 200.
         ok = code == 200 and payload.get("success", True) and payload.get("markdown")
         return {"latency_ms": latency, "status_code": 200 if ok else code,
                 "error": None if ok else str(payload.get("detail") or payload.get("error") or f"HTTP {code}"),
@@ -198,7 +197,6 @@ def run_level(engine, endpoint, tasks, concurrency, timeout_ms, out, progress=Tr
         list(pool.map(run, todo))
     wall = time.monotonic() - wall_start
 
-    # Score after the timed run so scoring never competes with the engine for CPU.
     by_id = {t["id"]: t for t in tasks}
     for row in done.values():
         if "f1" not in row:

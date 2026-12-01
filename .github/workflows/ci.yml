@@ -18,6 +18,8 @@ jobs:
           go-version-file: go.mod
       - name: gofmt
         run: test -z "$(gofmt -l .)" || (gofmt -l . && exit 1)
+      - name: No non-directive comments
+        run: python3 scripts/check-comments.py
       - run: go vet ./...
       - run: go test -race -count=1 ./...
 

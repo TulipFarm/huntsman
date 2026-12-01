@@ -9,7 +9,6 @@ const SCRAPE_TIMEOUT_MS = 30_000;
 const RATE_LIMIT = 10;
 const RATE_WINDOW_MS = 60_000;
 
-// Per isolate, so only a backstop; the zone's rate limiting rule on huntsman.tulipfarm.ai is the real limit.
 const recent = new Map<string, number[]>();
 
 function limited(ip: string) {
@@ -85,7 +84,6 @@ function scrapeFailure(raw: string | undefined, targetUrl: string) {
   };
 }
 
-// Without JavaScript the form posts here directly, so answer it with plain text instead of JSON.
 function reply(body: Record<string, unknown>, status: number, asText: boolean) {
   if (asText) {
     const text = typeof body.markdown === 'string' ? body.markdown : String(body.error ?? '');
@@ -114,7 +112,6 @@ type ScrapeResponse = {
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const asText = !(request.headers.get('content-type') ?? '').includes('application/json');
 
-  // The zone's rate limiting rule only sees huntsman.tulipfarm.ai, so don't spend scrapes on *.pages.dev.
   if (new URL(request.url).hostname.endsWith('.pages.dev')) {
     return reply({ error: 'Try the live demo on https://huntsman.tulipfarm.ai.' }, 403, asText);
   }
@@ -158,7 +155,6 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     return reply({ error: 'That page took longer than 30 seconds to load. Try again in a moment.', retryable: true }, 422, asText);
   }
   if (!res.ok || !body?.success || !body.data) {
-    // Return 422 rather than 502 so Cloudflare Pages passes our JSON error body through untouched.
     return reply(scrapeFailure(body?.error, url), 422, asText);
   }
 

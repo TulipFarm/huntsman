@@ -57,7 +57,6 @@ func (s *Service) Start(ctx context.Context, renderers []Renderer) {
 					select {
 					case <-ctx.Done():
 					case <-s.wake:
-					// Every queue change sends a wake-up; this poll is only a safety net, kept slow so idle workers cost nothing.
 					case <-time.After(time.Second):
 					}
 					continue
@@ -66,7 +65,6 @@ func (s *Service) Start(ctx context.Context, renderers []Renderer) {
 					s.fail(fmt.Errorf("claim job: %w", err))
 					return
 				}
-				// Pass the wake-up on so an idle peer checks for more queued work.
 				select {
 				case s.wake <- struct{}{}:
 				default:
@@ -79,7 +77,7 @@ func (s *Service) Start(ctx context.Context, renderers []Renderer) {
 					cancel()
 				}
 				if ctx.Err() != nil {
-					return // Running jobs are recovered on the next start.
+					return
 				}
 				if err != nil {
 					slog.Warn("scrape failed", "job", j.ID, "error", err)
@@ -244,13 +242,10 @@ func (s *Service) storeError(w http.ResponseWriter, err error) {
 	}
 }
 
-// invalidError marks a request the client has to fix, as opposed to a storage failure.
 type invalidError struct{ error }
 
 func (e invalidError) Unwrap() error { return e.error }
 
-// runScrape serves one URL from the cache or the queue and waits up to the request timeout. A cached result has no
-// job ID; a job still running at the deadline comes back with status "pending".
 func (s *Service) runScrape(ctx context.Context, req Request) (Job, error) {
 	if err := req.Normalize(s.DefaultAge); err != nil {
 		return Job{}, invalidError{err}

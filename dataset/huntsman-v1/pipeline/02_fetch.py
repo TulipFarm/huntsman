@@ -165,7 +165,6 @@ class Fetcher:
         ctx = await self.browser.new_context(user_agent=BROWSER_UA.format(v=self.browser.version), viewport={"width": 1366, "height": 900}, ignore_https_errors=True,
                                              java_script_enabled=True)
         page = await ctx.new_page()
-        # text is all we need: skip heavy assets so pages settle sooner (screenshots show image placeholders)
         await page.route("**/*", lambda route: route.abort() if route.request.resource_type in ("image", "media", "font")
                          else route.continue_())
         nav_hops = []
@@ -187,7 +186,6 @@ class Fetcher:
             await page.evaluate("window.scrollTo(0, 0)")
             await page.wait_for_timeout(150)
             data = await page.evaluate(EXTRACT_JS)
-            # cross-origin iframes are invisible to the in-page walk; read them through Playwright
             for frame in page.frames[1:8]:
                 try:
                     sub = await frame.evaluate("document.body ? document.body.innerText : ''")

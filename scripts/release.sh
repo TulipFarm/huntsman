@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Release Huntsman from your machine. The release itself runs on GitHub Actions (.github/workflows/release.yml).
 set -euo pipefail
 
 repo=TulipFarm/huntsman
@@ -43,7 +42,6 @@ range=${latest:+$latest..}$sha
 changes=$(git log --format='  %h %s' --invert-grep --grep='^chore(release):' "$range")
 [ -n "$changes" ] || { echo "Nothing to release: main has no changes since ${latest}."; exit 0; }
 
-# Release commits don't trigger CI, so check the last code commit.
 code=$(git log -1 --format=%H --invert-grep --grep='^chore(release):' "$sha")
 ci=$(gh run list --repo "$repo" --workflow ci.yml --commit "$code" --json status,conclusion \
   --jq 'if any(.[]; .conclusion == "success") then "success"

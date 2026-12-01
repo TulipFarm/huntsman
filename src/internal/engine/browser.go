@@ -30,16 +30,12 @@ import (
 //go:embed tracker.js
 var trackerJS string
 
-// readySettle is how long a page must stay quiet after its tracked work finishes.
 const readySettle = 20 * time.Millisecond
 
-// settleLimit caps how long a loaded page may keep working before its current content is extracted.
 const settleLimit = 5 * time.Second
 
-// networkGrace caps how long a page whose scripts are idle waits for requests they are not waiting on, such as analytics beacons.
 const networkGrace = 500 * time.Millisecond
 
-// nonMainSelectors and keepMainSelectors are Firecrawl's onlyMainContent rules: drop page chrome unless it wraps the main content.
 var nonMainSelectors = []string{"header", "footer", "nav", "aside", ".header", ".top", ".navbar", "#header", ".footer", ".bottom",
 	"#footer", ".sidebar", ".side", ".aside", "#sidebar", ".modal", ".popup", "#modal", ".overlay", ".ad", ".ads", ".advert", "#ad",
 	".lang-selector", ".language", "#language-selector", ".social", ".social-media", ".social-links", "#social", ".menu",
@@ -48,7 +44,6 @@ var nonMainSelectors = []string{"header", "footer", "nav", "aside", ".header", "
 var keepMainSelectors = []string{"#main", ".swoogo-cols", ".swoogo-text", ".swoogo-table-div", ".swoogo-space", ".swoogo-alert",
 	".swoogo-sponsors", ".swoogo-title", ".swoogo-tabs", ".swoogo-logo", ".swoogo-image", ".swoogo-button", ".swoogo-agenda"}
 
-// adHosts matches the ad and analytics domains Firecrawl blocks.
 var adHosts = []string{"doubleclick.net", "adservice.google.com", "googlesyndication.com", "googletagservices.com",
 	"googletagmanager.com", "google-analytics.com", "adsystem.com", "adservice.com", "adnxs.com", "ads-twitter.com",
 	"facebook.net", "fbcdn.net", "amazon-adsystem.com"}
@@ -78,7 +73,6 @@ type docInfo struct {
 	mime   string
 }
 
-// session is one CDP connection; Lightpanda allows one browser context per connection.
 type session struct {
 	tab    context.Context
 	cancel context.CancelFunc
@@ -173,7 +167,6 @@ func open(parent context.Context, address string) session {
 	return session{tab: tab, cancel: cancel}
 }
 
-// prepare opens the next session in the background so it is ready before the next render.
 func (b *Browser) prepare() {
 	ch := make(chan session, 1)
 	b.spare = ch
@@ -223,7 +216,6 @@ func (b *Browser) Close() {
 
 func (b *Browser) Render(ctx context.Context, r Request) (*Document, error) {
 	browserCtx := ctx
-	// Leave a quarter of the deadline for the fingerprint fallback, so pages that hang in Lightpanda can still be fetched.
 	if deadline, ok := ctx.Deadline(); ok {
 		var cancel context.CancelFunc
 		browserCtx, cancel = context.WithDeadline(ctx, deadline.Add(-time.Until(deadline)/4))
@@ -233,7 +225,6 @@ func (b *Browser) Render(ctx context.Context, r Request) (*Document, error) {
 	if ctx.Err() != nil || !needsStatic(r, doc, err) {
 		return doc, err
 	}
-	// Bot protection often blocks or misroutes Lightpanda's fingerprint but not Chrome's, so retry the HTML without a browser.
 	static, staticErr := b.fetchStatic(ctx, r)
 	if staticErr == nil && static.Metadata.StatusCode < 400 && !challenged(static) {
 		return static, nil
@@ -242,7 +233,6 @@ func (b *Browser) Render(ctx context.Context, r Request) (*Document, error) {
 }
 
 func (b *Browser) render(ctx context.Context, r Request) (_ *Document, err error) {
-	// Lightpanda downloads a whole PDF before reporting its response, so fetch likely PDFs directly.
 	if u, parseErr := url.Parse(r.URL); parseErr == nil && strings.HasSuffix(strings.ToLower(u.Path), ".pdf") {
 		if doc, pdfErr := b.renderPDF(ctx, r.URL); !errors.Is(pdfErr, errNotPDF) {
 			return doc, pdfErr
@@ -265,7 +255,6 @@ func (b *Browser) render(ctx context.Context, r Request) (_ *Document, err error
 	var mainFrame cdp.FrameID
 	var mainDoc docInfo
 	pending := map[network.RequestID]bool{}
-	// Each event type arrives on its own stream, so a request can finish before it is seen to start.
 	finished := map[network.RequestID]bool{}
 	lastNetwork := time.Now()
 	started := func(id network.RequestID, kind network.ResourceType) {
@@ -300,12 +289,10 @@ func (b *Browser) render(ctx context.Context, r Request) (_ *Document, err error
 			mainDoc = info
 		}
 	}
-	// Subscribe before navigating; the subscriptions buffer events until the goroutines read them.
 	listen(chromedp.Events(tab, network.RequestWillBeSent), func(e network.EventRequestWillBeSent) { started(e.RequestID, e.Type) })
 	listen(chromedp.Events(tab, network.LoadingFinished), func(e network.EventLoadingFinished) { ended(e.RequestID) })
 	listen(chromedp.Events(tab, network.LoadingFailed), func(e network.EventLoadingFailed) { ended(e.RequestID) })
 	listen(chromedp.Events(tab, network.ResponseReceived), responded)
-	// The page URL can differ from the response URL (for example after history.replaceState), so fall back to the main frame.
 	document := func(href string) docInfo {
 		mu.Lock()
 		defer mu.Unlock()
@@ -316,7 +303,6 @@ func (b *Browser) render(ctx context.Context, r Request) (_ *Document, err error
 	}
 	err = chromedp.Do(tab, chromedp.Navigate(r.URL))
 	if err != nil && strings.HasSuffix(err.Error(), "Shutdown") {
-		// A script navigated away while the page loaded; Lightpanda reports that as Shutdown, so follow it like a redirect.
 		err = waitForDocument(tab)
 	}
 	var href string
@@ -330,7 +316,6 @@ func (b *Browser) render(ctx context.Context, r Request) (_ *Document, err error
 	if info.mime == "application/pdf" && info.status < 400 {
 		return b.renderPDF(ctx, href)
 	}
-	// Error pages (often bot challenges that never go idle) are extracted as loaded, without waiting for scripts.
 	if info.status < 400 {
 		if r.WaitFor > 0 {
 			timer := time.NewTimer(time.Duration(r.WaitFor) * time.Millisecond)
@@ -342,7 +327,6 @@ func (b *Browser) render(ctx context.Context, r Request) (_ *Document, err error
 			}
 		}
 		selector, _ := json.Marshal(r.WaitSelector)
-		// Pages the tracker could not enter (for example plain text) fall back to a fixed quiet period.
 		ready := fmt.Sprintf(`window.__huntsman ? window.__huntsman.ready(%d, %s) : new Promise(r => setTimeout(() => r("untracked"), %d))`,
 			readySettle.Milliseconds(), selector, b.IdleTime.Milliseconds())
 		settle := tab
@@ -361,7 +345,6 @@ func (b *Browser) render(ctx context.Context, r Request) (_ *Document, err error
 				if !strings.Contains(err.Error(), "Execution context was destroyed") {
 					return nil, fmt.Errorf("readiness: %w", err)
 				}
-				// The page navigated during the check; wait for the new document and check again.
 				if err = waitForDocument(tab); err != nil {
 					return nil, fmt.Errorf("readiness: %w", err)
 				}
@@ -412,7 +395,6 @@ return {html: node.outerHTML, rawHtmlLen: rawHtmlLen, title: document.title, url
 	if status == 0 {
 		return nil, errors.New("browser did not report the final document HTTP status")
 	}
-	// Error pages are returned with their status, as Firecrawl does; some sites serve full content with a 4xx.
 	if status < 200 {
 		return nil, fmt.Errorf("target returned HTTP %d", status)
 	}
@@ -461,7 +443,6 @@ func newDocument(md string, hrefs []string, title, source string, status int, en
 	}}, nil
 }
 
-// waitForDocument waits until the tab's current document has finished loading.
 func waitForDocument(tab context.Context) error {
 	for {
 		if state, err := chromedp.Run(tab, chromedp.Evaluate[string](`document.readyState`)); err == nil && state == "complete" {
@@ -483,7 +464,6 @@ type extraction struct {
 	Links      []string `json:"links"`
 }
 
-// listen hands each event to handle until the stream ends with its context.
 func listen[E any](events iter.Seq2[E, error], handle func(E)) {
 	go func() {
 		for e, err := range events {
@@ -495,7 +475,6 @@ func listen[E any](events iter.Seq2[E, error], handle func(E)) {
 	}()
 }
 
-// mimeType reads Content-Type because Lightpanda leaves Response.MimeType empty.
 func mimeType(resp *network.Response) string {
 	value := resp.MimeType
 	for name, header := range resp.Headers {

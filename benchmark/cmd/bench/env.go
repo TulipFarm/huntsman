@@ -10,7 +10,6 @@ import (
 	"strings"
 )
 
-// repoRoot walks up from the working directory to the directory that contains benchmark/cmd/bench.
 func repoRoot() string {
 	dir, err := os.Getwd()
 	if err != nil {
@@ -35,11 +34,10 @@ func firecrawlDataset() string {
 	return filepath.Join(repoRoot(), "dataset", "firecrawl-v1", "scrape-content-dataset-v1.csv")
 }
 
-// Config is benchmark/.env: how to reach each machine.
 type Config struct {
 	User  string
 	Key   string
-	Hosts map[string]string // machine name -> host or IP
+	Hosts map[string]string
 }
 
 func loadConfig() Config {
@@ -116,7 +114,6 @@ func sortedMachines(hosts map[string]string) []string {
 	return names
 }
 
-// pickMachines resolves "small,large" or "all" against the configured hosts.
 func (c Config) pickMachines(arg string) []string {
 	if arg == "" || arg == "all" {
 		return sortedMachines(c.Hosts)
@@ -148,7 +145,6 @@ func (c Config) ssh(machine, script string) *exec.Cmd {
 	return exec.Command("ssh", c.sshArgs(machine, script)...)
 }
 
-// sshOutput runs script on the machine and returns its trimmed stdout.
 func (c Config) sshOutput(machine, script string) (string, error) {
 	cmd := c.ssh(machine, script)
 	var stderr strings.Builder

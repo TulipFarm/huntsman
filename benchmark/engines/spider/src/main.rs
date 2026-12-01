@@ -1,4 +1,3 @@
-//! Firecrawl-shaped `/v1/scrape` endpoint over spider-rs, following the scrape path of spider_mcp.
 use axum::{extract::State, http::StatusCode, routing::{get, post}, Json, Router};
 use serde::Deserialize;
 use serde_json::{json, Value};

@@ -17,7 +17,6 @@ import (
 	"github.com/tulipfarm/huntsman/src/internal/engine"
 )
 
-// version is set at release time with -ldflags "-X main.version=X.Y.Z".
 var version = "dev"
 
 func env(name, fallback string) string {

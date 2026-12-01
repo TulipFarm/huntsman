@@ -61,7 +61,7 @@ def blocked_domains():
                 data = urllib.request.urlopen(url, timeout=300).read()
                 with tarfile.open(fileobj=io.BytesIO(data)) as tar:
                     texts = [tar.extractfile(m).read() for m in tar.getmembers() if m.name.endswith("/domains")]
-            except Exception:  # the university server is often down; GitHub mirror (adult is split in parts)
+            except Exception:
                 mirror = f"https://raw.githubusercontent.com/olbat/ut1-blacklists/master/blacklists/{cat}/"
                 names = ["domains.0", "domains.1", "domains.2"] if cat == "adult" else ["domains"]
                 texts = [urllib.request.urlopen(mirror + n, timeout=300).read() for n in names]
@@ -128,7 +128,7 @@ def cmd_tulipfarm(args):
             continue
         try:
             status, final, _, _ = http_get(f"https://{host}/")
-        except Exception as e:  # 4xx/5xx raise HTTPError, unknown hosts raise URLError
+        except Exception as e:
             print(f"  {host}: skipped ({e})", file=sys.stderr)
             continue
         if status == 200 and urlsplit(final).netloc == host:
@@ -199,8 +199,6 @@ def cmd_crash_scan(args):
     """Scrape URLs with a local Huntsman and record its markdown length and any framework crash phrase.
     Huntsman only picks candidates here; it never makes labels."""
     log = OUT / "crash_scan.jsonl"
-    # a URL counts as scanned once Huntsman answered, with a page or with its own error (e.g. RobotsBlocked);
-    # network errors and bare 5xx (e.g. a DNS outage) are retried
     done = {r["url"] for r in map(json.loads, log.open()) if r.get("ok") or r.get("answered")} if log.exists() else set()
     urls = list(dict.fromkeys(u.strip() for u in Path(args.urls).read_text().split() if u.strip()))
     todo = [u for u in urls if u not in done]
@@ -297,8 +295,6 @@ def cmd_cc(args):
     raw_dir, part_dir = OUT / "cc_parts", OUT / "cc_red"
     part_dir.mkdir(parents=True, exist_ok=True)
     tmp = OUT / "duck_tmp"
-    # Index files are sorted by SURT (reversed host), so each file covers only a slice of TLDs: scan all of them,
-    # keeping at most 2 HTML URLs (and 20 documents) per domain per file so the parts stay small.
     reduce_sql = """SELECT url, domain, tld, lang, mime FROM (
         SELECT url, url_host_registered_domain AS domain, url_host_tld AS tld,
                split_part(content_languages, ',', 1) AS lang, content_mime_detected AS mime,
@@ -319,7 +315,7 @@ def cmd_cc(args):
         local = part_dir / (f.rsplit("/", 1)[-1])
         if local.exists():
             return
-        raw = raw_dir / local.name  # earlier full downloads: reduce locally instead of fetching again
+        raw = raw_dir / local.name
         c = duckdb.connect()
         c.execute(f"LOAD httpfs; SET http_retries=8; SET http_retry_wait_ms=2000; SET http_retry_backoff=2; "
                   f"SET threads=3; SET memory_limit='3GB'; SET temp_directory='{tmp}'; SET preserve_insertion_order=false;")
@@ -330,7 +326,7 @@ def cmd_cc(args):
                 Path(f"{local}.tmp").rename(local)
                 raw.unlink(missing_ok=True)
                 break
-            except Exception as e:  # CloudFront rate limits: back off and retry this file
+            except Exception as e:
                 wait = 30 * (attempt + 1)
                 print(f"  {local.name[:10]} attempt {attempt + 1} failed ({str(e)[:80]}), waiting {wait}s", file=sys.stderr)
                 time.sleep(wait)
@@ -343,7 +339,6 @@ def cmd_cc(args):
     missing = [f for f in files if not (part_dir / f.rsplit("/", 1)[-1]).exists()]
     if missing:
         sys.exit(f"{len(missing)} index files failed; re-run to resume")
-    # ~250M rows: never materialise them. One URL per domain via a spilling hash aggregate, cached as parquet.
     con.execute(f"SET memory_limit='5GB'; SET temp_directory='{tmp}'; SET preserve_insertion_order=false;")
     con.execute(f"CREATE VIEW idx AS SELECT * FROM read_parquet('{part_dir}/*.parquet')")
     idx1_path = OUT / "cc_idx1.parquet"
@@ -358,13 +353,12 @@ def cmd_cc(args):
 
     conn, blocked, exclude = db(), blocked_domains(), v1_urls()
     rows = []
-    # samples are deterministic prefixes (ORDER BY hash), so a bigger --scale re-run only adds new URLs
     grow = args.scale * args.oversample / OVERSAMPLE
     extra = json.loads(Path(args.lang_extra).read_text()) if args.lang_extra else None
     for lang, target in language_targets().items():
         iso3 = LANGS[lang][0]
         n = int(target * args.scale * args.oversample)
-        if extra is not None:  # top-up: extend each language's prefix by its extra count, nothing else
+        if extra is not None:
             if lang not in extra:
                 continue
             n += extra[lang]
@@ -380,7 +374,6 @@ def cmd_cc(args):
                           "FROM (SELECT * FROM idx WHERE mime = ?)) WHERE r <= ? ORDER BY hash(url || 'v1') LIMIT ?", [mime, int(40 * grow), n]).fetchall()
         rows += [{"url": u, "source": "commoncrawl", "hint_mime": mime, "hint_lang": None, "hint_bucket": tag} for u, _ in got]
         print(f"  {tag} {mime.rsplit('.', 1)[-1]}: {len(got)}", file=sys.stderr)
-    # under-represented regions: sample HTML pages per ccTLD whatever the language
     for region in ("Sub-Saharan Africa", "Oceania", "Latin America", "MENA", "Asia"):
         tlds = [c.lower() for c, r in REGION_OF.items() if r == region]
         got = con.execute(f"SELECT url FROM (SELECT *, row_number() OVER (PARTITION BY tld ORDER BY hash(url)) r FROM idx1 "
@@ -452,13 +445,13 @@ def search(query, lang, limit):
     try:
         with urllib.request.urlopen(req, timeout=90) as r:
             return [d["url"] for d in json.load(r).get("data", []) if d.get("url")]
-    except Exception as e:  # one failed query should not stop gap filling
+    except Exception as e:
         print(f"search failed for {query!r}: {e}", file=sys.stderr)
         return []
 
 
 def cmd_search(args):
-    gaps = json.loads((OUT / args.gaps).read_text())  # [{"bucket", "have", "need"}] from 06_select.py
+    gaps = json.loads((OUT / args.gaps).read_text())
     conn, blocked, exclude = db(), blocked_domains(), v1_urls()
     todo = sorted(((g["bucket"], g["need"] - g["have"]) for g in gaps if g["need"] > g["have"]
                    and not g["bucket"].startswith(("source:", "lang_tier:", "script:"))), key=lambda t: -t[1])[:args.max_buckets]

@@ -29,7 +29,6 @@ for ((i=0; i<120; i++)); do
 done
 if [[ "$ready" != true ]]; then cat /tmp/postgres.log; exit 1; fi
 psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -f /opt/nuq.sql >/tmp/pg-schema.log 2>&1
-# The upstream schema reserves several GB of WAL; keep its SQL, but size storage for this one-core test.
 psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -c "ALTER SYSTEM SET min_wal_size='80MB'" \
   -c "ALTER SYSTEM SET max_wal_size='1GB'" -c "SELECT pg_reload_conf()" >/dev/null
 ready=false
@@ -42,7 +41,6 @@ if [[ "$ready" != true ]]; then cat /tmp/rabbitmq.log; exit 1; fi
 (cd /opt/playwright && PORT=3000 node dist/api.js) > /tmp/playwright.log 2>&1 &
 pids+=("$!")
 if [[ "${FIRECRAWL_SCRAPE_ONLY:-}" == 1 ]]; then
-  # /v1/scrape runs inside the API process; the harness's queue, extract and NuQ workers sit idle.
   export NUQ_DATABASE_URL="postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}"
   export NUQ_DATABASE_URL_LISTEN="$NUQ_DATABASE_URL" NUQ_POD_NAME=api
   (cd /app && node dist/src/index.js) &

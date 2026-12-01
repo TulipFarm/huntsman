@@ -56,7 +56,6 @@ def jitter(url):
 
 def select(rows, q, total, pre):
     mins, lang_caps = build_quotas(q, total, pre)
-    # countries: a small floor for every country we have, so the long tail of countries shows up
     for r in rows:
         if r.get("country"):
             mins.setdefault(f"country:{r['country']}", 3)
@@ -73,7 +72,7 @@ def select(rows, q, total, pre):
     for r, k in zip(rows, keys):
         r["_keys"] = k
         if f"language:{r['language']}" not in lang_caps:
-            caps[f"language:{r['language']}"] = 0  # languages outside the plan are not selected
+            caps[f"language:{r['language']}"] = 0
 
     def allowed(i):
         r = rows[i]
@@ -109,7 +108,6 @@ def select(rows, q, total, pre):
                 take(i)
         alive = [i for i in alive if i not in used]
     greedy_n = len(chosen)
-    # fill: languages furthest below target first
     rest = sorted((i for i in range(len(rows)) if i not in used), key=lambda i: jitter(rows[i]["url"]))
     by_lang = collections.defaultdict(list)
     for i in rest:
@@ -123,8 +121,6 @@ def select(rows, q, total, pre):
         if allowed(i):
             used.add(i)
             take(i)
-    # languages with no pages left (e.g. zu, ha) cannot reach their cap: hand their slots to the other languages,
-    # lowest fill ratio first, so the set still reaches `total`
     if not pre:
         lang_left = {k for k in lang_caps}
         def allowed_over(i):

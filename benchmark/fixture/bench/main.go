@@ -182,7 +182,6 @@ func run() error {
 	defer client.CloseIdleConnections()
 	cfg := config{target: *target, fixture: *fixture, kind: *kind, mode: *mode,
 		runID: fmt.Sprint(time.Now().UnixNano()), wait: *wait, timeout: *timeout, token: os.Getenv("BENCH_TOKEN")}
-	// The warm-up has a different URL from every measured cold request.
 	warmup := cfg
 	warmup.runID += "-warmup"
 	if result := scrape(client, warmup, 0); !result.Valid {

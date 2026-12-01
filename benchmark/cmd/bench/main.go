@@ -1,13 +1,3 @@
-// Command bench runs the Huntsman concurrency benchmark against Firecrawl, Crawl4AI and Spider.
-//
-//	go run ./benchmark/cmd/bench <command> [flags]
-//
-// Typical session:
-//
-//	bench provision                                  # create the VMs, write benchmark/.env
-//	bench run --machine all --engine firecrawl       # run, stream output, save results
-//	bench report --inject benchmark/results/index.html
-//	bench destroy                                    # delete the VMs
 package main
 
 import (

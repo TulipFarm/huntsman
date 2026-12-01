@@ -4,8 +4,6 @@ export type Lang = 'bash' | 'json' | 'toml' | 'text' | 'html' | 'md' | 'diff';
 
 const v = (name: string) => `var(--syn-${name})`;
 
-// One theme whose colors are CSS variables, so light, dark and the always-dark agent session all come from
-// global.css instead of two fixed editor themes.
 export const theme: ThemeRegistration = {
   name: 'huntsman',
   type: 'light',
@@ -40,6 +38,5 @@ export const theme: ThemeRegistration = {
   ],
 };
 
-/** Highlight code at build time. Decorations add classes to character ranges, e.g. to strike out a tracker URL. */
 export const highlight = (code: string, lang: Lang, decorations: DecorationItem[] = []) =>
   codeToHtml(code, { lang, theme, decorations });

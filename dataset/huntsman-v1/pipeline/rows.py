@@ -20,8 +20,6 @@ def _region(row):
     return row
 
 
-# Pages under this many main-content words pass labelling only ~28% of the time (vs ~77% above), so preselection
-# skips them, except in long-tail languages where every page is worth a try.
 MIN_PRE_WORDS = 150
 
 

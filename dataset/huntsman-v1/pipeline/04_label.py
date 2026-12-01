@@ -47,7 +47,7 @@ def finish(lab, tags, data):
     truth, lie, err = build_snippets(data["blocks"], lab, lang)
     err = err or check_snippets(data["blocks"], lab, truth, lie, lang)
     if not err and "code" not in (tags.get("media") or []) and RAW_MARKUP.search(truth):
-        err = "truth_raw_markup"  # markup leaked into page text; code pages may show markup on purpose
+        err = "truth_raw_markup"
     lab.update(truth_text=truth, lie_text=lie)
     return lab, 0 if err else 1, err
 
@@ -84,7 +84,7 @@ def main():
         return rebuild(conn)
     pre = OUT / "preselect.txt"
     rows = conn.execute("SELECT url, tags FROM tags").fetchall()
-    if args.source:  # gap-fill rounds: everything found by that source, regardless of the preselection
+    if args.source:
         rows = [r for r in rows if json.loads(r["tags"]).get("source") == args.source]
         if args.added_since:
             new = {u for (u,) in conn.execute("SELECT url FROM candidates WHERE added_at >= ?", [args.added_since])}
@@ -104,7 +104,7 @@ def main():
         try:
             res = label_batch(batch)
         except Exception as e:
-            if len(batch) > 1:  # a bad reply for one page should not sink the others
+            if len(batch) > 1:
                 res = [r for item in batch for r in run_single(item)]
             else:
                 res = [(batch[0][0], None, 0, f"call_failed: {str(e)[:150]}")]

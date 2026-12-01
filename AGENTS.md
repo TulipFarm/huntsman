@@ -19,6 +19,12 @@
    Redis, Playwright, or Chrome requirements.
 6. **Releases use `make release`.** Do not tag releases or hand-edit `CHANGELOG.md`; the release
    workflow generates changelog entries, multi-arch GHCR images, and release archives.
+7. **No code comments; record architectural decisions in `docs/adr/`.** Non-directive comments are
+   banned across repo-owned source files (`.go`, `.py`, `.sh`, `.ts`, `.js`, `.mjs`, `.rs`) and
+   enforced by `scripts/check-comments.py` (`scripts/comments-baseline.json`). Preserve only
+   shebangs and compiler/linter directives (`//go:embed`, `//go:generate`, `//go:build`,
+   `# shellcheck`, `# noqa`, `@ts-expect-error`, etc.). Put non-obvious architectural decisions in
+   `docs/adr/`.
 
 ## Repository Layout
 
@@ -27,9 +33,10 @@
 | `src/`       | Go scraper: `cmd/huntsman` (HTTP/MCP server) and `internal/engine`           |
 | `benchmark/` | Speed, memory, and accuracy benchmarks                                       |
 | `dataset/`   | URL benchmark datasets and `eval.py` scorer                                  |
+| `docs/adr/`  | Architecture Decision Records                                                |
 | `site/`      | `huntsman.tulipfarm.ai` Astro landing page, `install.sh`, and `install.md`   |
 | `packaging/` | `huntsman` CLI wrapper shipped in release archives                           |
-| `scripts/`   | `package.sh` release archive builder                                         |
+| `scripts/`   | `package.sh`, `release.sh`, and `check-comments.py`                          |
 
 ## Commands & Verification
 
