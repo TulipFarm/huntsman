@@ -1,6 +1,4 @@
 #!/bin/sh
-# Huntsman command for native installs: runs the server and manages it as a login service (launchd on macOS,
-# systemd --user on Linux, a background process elsewhere). Installed by https://huntsman.tulipfarm.ai/install.sh.
 set -eu
 
 home=${HUNTSMAN_HOME:-$HOME/.huntsman}
@@ -79,7 +77,6 @@ wait_healthy() {
   return 1
 }
 
-# Keep the log from growing without bound: start fresh once it passes 10 MB.
 trim_log() {
   if [ -f "$log" ] && [ "$(wc -c <"$log")" -gt 10485760 ]; then
     mv "$log" "$log.1"

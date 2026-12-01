@@ -35,7 +35,7 @@ def main():
     items = []
     for r in rows:
         k = kind(r)
-        if k == "office":  # 02_fetch.doc_blocks needs the exact office type; take it from the URL
+        if k == "office":
             ext = r["final_url"].lower().split("?")[0].rsplit(".", 1)[-1]
             k = {"docx": "docx", "pptx": "pptx", "xlsx": "xlsx"}.get(ext, "docx")
         items.append((r["url"], r["truth_text"], k))

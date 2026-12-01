@@ -104,7 +104,6 @@ def _cut_unspaced(texts, limit, slack=80):
             break
     if len(acc.replace(" ", "")) <= limit:
         return acc
-    # cut at the first natural break after `limit` visible characters so the snippet ends on a token boundary
     visible = 0
     for idx, ch in enumerate(acc):
         if ch != " ":
@@ -130,8 +129,6 @@ def build_snippets(blocks, label, lang):
     cut = (lambda texts: _cut_unspaced(texts, TRUTH_CHARS_UNSPACED)) if unspaced else (lambda texts: _cut_spaced(texts, TRUTH_WORDS))
     truth = cut([by_i[i]["text"] for i in range(tb, me + 1) if i in by_i and not is_boiler(by_i[i]["ctx"] or "")])
     if not truth_long_enough(truth, lang):
-        # page builders (Elementor, Divi...) wrap real content in "~widget"/"~share"/"~banner" classes: trust the
-        # labeller's core range rather than the hint filter; verification still checks the passage
         truth = cut([by_i[i]["text"] for i in range(tb, me + 1) if i in by_i])
     lie = ""
     lb = label.get("lie_block")
@@ -162,7 +159,6 @@ def truth_long_enough(truth, lang):
     return len(tok) >= 60
 
 
-# HTML tags, srcset lists, inline CSS or JSON-LD that leaked into page text: not readable core content
 RAW_MARKUP = re.compile(r"<(img|svg|div|span|source|picture|a|p)\b|srcset|\{\s*(fill|stroke|display)\s*:|\"@(type|context)\"", re.I)
 
 
@@ -183,7 +179,6 @@ def check_snippets(blocks, label, truth, lie, lang):
     if lie and normalize(lie) in main_text:
         return "lie_in_main"
     head = " ".join(normalize(truth).split()[:25]) if lang not in UNSPACED_LANGS else normalize(truth)[:60]
-    # the labeller's whole core range counts here: hint-filtered text would reject page-builder layouts (see build_snippets)
     main_all = normalize(" ".join(b["text"] for b in blocks if ms <= b["i"] <= me))
     if head and head in boiler_text and head not in main_all:
         return "truth_in_boilerplate"

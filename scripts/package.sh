@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# Builds the native release archives in dist/: huntsman-<os>-<arch>.tar.gz for macOS and Linux on arm64 and amd64,
-# each with the Huntsman server, a pinned Lightpanda browser, the ad and tracker filter lists, and the huntsman
-# command; plus huntsman-checksums.txt. Usage: scripts/package.sh [version] [os-arch ...]
 set -euo pipefail
 
 cd "$(dirname "$0")/.."

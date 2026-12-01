@@ -89,7 +89,6 @@ func (b *Browser) renderPDF(ctx context.Context, target string) (*Document, erro
 }
 
 func pdfMarkdown(raw []byte) (md string, err error) {
-	// The parser panics on some malformed files.
 	defer func() {
 		if r := recover(); r != nil {
 			md, err = "", fmt.Errorf("parse PDF: %v", r)

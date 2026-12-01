@@ -1,9 +1,5 @@
-// Capacity search on 1,000 random URLs from the test split of huntsman-scrape-dataset-v1.
-// Raw results: benchmark/results/matrix/<machine>/<engine>/ramp.json
-
 export type EngineResult = {
   engine: string;
-  // Highest number of pages in flight that passed; null when even the lowest level tested failed.
   maxConcurrency: number | null;
   firstFailure: number | null;
   failureReason?: string;

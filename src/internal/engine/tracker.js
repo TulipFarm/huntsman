@@ -3,11 +3,8 @@
   const realSetTimeout = window.setTimeout.bind(window);
   const realClearTimeout = window.clearTimeout.bind(window);
   const now = () => Date.now();
-  // Longer timers are usually polling or analytics, not content the page is about to show.
   const shortTimerMs = 1000;
-  // Requests open longer than this are usually long polling or streams, not content the page is waiting on.
   const longRequestMs = 3000;
-  // A timer scheduled by a timer callback this many levels deep is treated as a background loop.
   const maxChain = 4;
   let timers = 0, chain = 0, lastActivity = now();
   const touch = () => { lastActivity = now(); };
@@ -52,7 +49,6 @@
     for (const started of open.values()) if (now() - started < longRequestMs) count++;
     return count;
   };
-  // Routers prefetch the pages a document links to; those requests are not content for this page.
   let linkCount = -1, linked = new Set();
   const key = u => u.origin + u.pathname.replace(/\/$/, '');
   const isPrefetch = target => {
@@ -90,7 +86,6 @@
       try { return send.apply(this, args); } catch (e) { done(); throw e; }
     };
   }
-  // Schedulers such as React's yield through postMessage; count each hop as activity.
   for (const proto of [window.MessagePort && window.MessagePort.prototype, window]) {
     if (proto && proto.postMessage) {
       const post = proto.postMessage;
@@ -103,7 +98,6 @@
   } catch (e) {}
 
   window.__huntsman = {
-    // Resolves when the selector exists, or when no tracked work is left and nothing has happened for settleMs.
     ready(settleMs, selector) {
       return new Promise(resolve => {
         const check = () => {

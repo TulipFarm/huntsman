@@ -1,4 +1,3 @@
-// Runs inside the page. Splits the rendered DOM into text blocks in reading order and collects page signals.
 (() => {
   const SKIP = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "TEMPLATE", "SVG", "CANVAS", "IFRAME", "OBJECT", "HEAD", "META", "LINK"]);
   const BLOCKISH = new Set(["DIV", "SECTION", "ARTICLE", "MAIN", "HEADER", "FOOTER", "NAV", "ASIDE", "UL", "OL", "DL", "LI",
@@ -155,7 +154,6 @@
     math: q(".MathJax, mjx-container, .katex, math, .mwe-math-element").length,
     video: q("video").length + iframes.filter((s) => /youtube|youtu\.be|vimeo|dailymotion|player\.|wistia|jwplayer|brightcove|twitch/i.test(s)).length,
     audio: q("audio").length + iframes.filter((s) => /spotify|soundcloud|podcast|anchor\.fm|buzzsprout|libsyn|megaphone|simplecast|podbean|audioboom/i.test(s)).length,
-    // images are not downloaded during fetch, so judge size from attributes and skip icon-like files
     images: [...q("img")].filter((i) => {
       const src = i.currentSrc || i.getAttribute("src") || i.getAttribute("data-src") || "";
       const w = parseInt(i.getAttribute("width") || "0", 10);

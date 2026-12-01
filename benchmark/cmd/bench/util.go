@@ -14,7 +14,6 @@ import (
 
 var sayMu sync.Mutex
 
-// say prints one timestamped line to stdout.
 func say(format string, a ...any) {
 	sayMu.Lock()
 	defer sayMu.Unlock()

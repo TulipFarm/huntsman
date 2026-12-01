@@ -31,7 +31,6 @@ TOPICS = ["technology", "business_finance", "health", "science", "education", "g
           "news_current_events", "shopping_retail", "travel", "food_drink", "sports", "entertainment",
           "arts_culture", "religion", "law", "real_estate", "automotive", "careers"]
 
-# language -> (ISO 639-3 as used by Common Crawl's CLD2 field, tier)
 LANGS = {
     "en": ("eng", "english"),
     **{k: (v, "major_ltr") for k, v in {"zh": "zho", "es": "spa", "fr": "fra", "de": "deu", "ja": "jpn", "ru": "rus",
@@ -78,13 +77,10 @@ for _region, _codes in {
 }.items():
     for _c in _codes.split():
         REGION_OF[_c] = _region
-# ccTLDs that are mostly used as generic vanity domains, so they say nothing about the publisher's country
 VANITY_CCTLDS = {"io", "co", "ai", "me", "tv", "ly", "fm", "gg", "to", "ws", "cc", "nu", "sh", "ac", "vc", "la", "so",
                  "eu", "su"}
 
 
-# Error screens that front-end frameworks show when the page's JavaScript throws during rendering. Each phrase was
-# checked on a real page. A page whose markdown is this short and holds one of them shows a crash screen, not content.
 CRASH_PHRASES = [
     ("nextjs", r"application error: a client-side exception has occurred"),
     ("nextjs", r"this page couldn[’']t load"),
@@ -156,7 +152,7 @@ def registered_domain(url):
     global _tld_extract
     if _tld_extract is None:
         import tldextract
-        _tld_extract = tldextract.TLDExtract(suffix_list_urls=())  # bundled snapshot, no network
+        _tld_extract = tldextract.TLDExtract(suffix_list_urls=())
     ext = _tld_extract(url)
     return (ext.top_domain_under_public_suffix or ext.domain or "").lower(), ext.suffix.lower()
 

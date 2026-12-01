@@ -87,7 +87,6 @@ func scaled(v *float64, div float64, places int) *float64 {
 	return &r
 }
 
-// matrixSummary condenses results/matrix/<size>/<engine>/ramp.json into the report's data block.
 func matrixSummary(root string) map[string]reportSize {
 	out := map[string]reportSize{}
 	for _, size := range reportSizes {

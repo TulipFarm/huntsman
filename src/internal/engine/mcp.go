@@ -112,7 +112,6 @@ func (s *Service) mcpHandler() http.Handler {
 		&mcp.StreamableHTTPOptions{Stateless: true, JSONResponse: true, MaxRequestBodyBytes: 1 << 20})
 }
 
-// toolError keeps storage details out of tool results, matching the REST API's 500 response.
 func toolError(err error) error {
 	var invalid invalidError
 	if err == nil || errors.As(err, &invalid) || errors.Is(err, ErrFull) || errors.Is(err, ErrNotFound) {

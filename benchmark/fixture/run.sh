@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Usage: benchmark/run.sh <name> <container> <scrape-url-inside-network> <fixture-url>
 set -uo pipefail
 name=$1 container=$2 target=$3 fixture=$4
 out="$(cd "$(dirname "$0")/.." && pwd)/results/$name"

@@ -1,13 +1,4 @@
 #!/bin/sh
-# Installs Huntsman, a local web reader for AI agents, into ~/.huntsman and starts it as a login service.
-#
-#   curl -fsSL https://huntsman.tulipfarm.ai/install.sh | sh
-#
-# Re-running it upgrades in place and keeps your settings and data. Options, as environment variables:
-#   HUNTSMAN_VERSION=v0.3.0    install a specific release instead of the latest
-#   HUNTSMAN_NO_SERVICE=1      install without starting the background service
-#   HUNTSMAN_HOME=~/.huntsman  install somewhere else
-# Uninstall with: huntsman uninstall
 set -eu
 
 repo=TulipFarm/huntsman
@@ -31,7 +22,6 @@ case "$(uname -m)" in
   x86_64 | amd64) arch=amd64 ;;
   *) die "unsupported CPU $(uname -m). Use Docker instead: https://huntsman.tulipfarm.ai/install" ;;
 esac
-# A shell running under Rosetta reports x86_64 on Apple silicon; prefer the native build.
 if [ "$os" = darwin ] && [ "$arch" = amd64 ] && [ "$(sysctl -n hw.optional.arm64 2>/dev/null || echo 0)" = 1 ]; then
   arch=arm64
 fi
@@ -76,7 +66,6 @@ if [ -x "$home/bin/huntsman" ] && "$home/bin/huntsman" status >/dev/null 2>&1; t
   "$home/bin/huntsman" stop >/dev/null
 fi
 
-# Replace the program files; keep data/, env, and the log.
 mkdir -p "$home/data"
 rm -rf "${home:?}/bin" "${home:?}/libexec" "${home:?}/filters"
 for d in bin libexec filters; do
@@ -102,7 +91,6 @@ say "Installed Huntsman $("$home/libexec/huntsman" version) in $home"
 if [ "${HUNTSMAN_NO_SERVICE:-0}" = 1 ] && [ $was_running = 0 ]; then
   say "Start it with: huntsman start"
 else
-  # Something else on the port would make the service fail to start; say so instead.
   addr=$(sed -n 's/^HUNTSMAN_ADDR=//p' "$home/env" | tail -n 1)
   port=${addr##*:}
   if curl -s -m 2 -o /dev/null "http://127.0.0.1:${port:-8080}/" 2>/dev/null; then

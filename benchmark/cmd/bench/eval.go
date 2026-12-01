@@ -1,8 +1,5 @@
 package main
 
-// Scoring follows Firecrawl's scrape-evals (MIT, Copyright (c) 2025 Firecrawl),
-// and matches dataset/eval.py.
-
 import (
 	"bytes"
 	"encoding/csv"
@@ -92,8 +89,6 @@ func stripMarkdown(md string) string {
 	return strings.TrimSpace(whitespaceRe.ReplaceAllString(t, " "))
 }
 
-// windowScores slides a window as long as the truth over the content and keeps the best recall
-// (ties broken by precision), counting distinct tokens like the reference set arithmetic.
 func windowScores(content, truth []string) (recall, precision, f1 float64) {
 	if len(content) == 0 || len(truth) == 0 {
 		return 0, 0, 0
@@ -142,7 +137,6 @@ func windowScores(content, truth []string) (recall, precision, f1 float64) {
 	return
 }
 
-// Row is one scraped URL, written to level-N/results.jsonl.
 type Row struct {
 	ID           string  `json:"id"`
 	URL          string  `json:"url"`
@@ -188,8 +182,6 @@ func scrape(endpoint, engine, url string, timeoutMS int) Row {
 	var body map[string]any
 	headers := map[string]string{"Content-Type": "application/json"}
 	if engine == "crawl4ai" {
-		// /crawl, unlike /md, reports the site's HTTP status, which scrape-evals scores. The pruning filter
-		// gives the same "fit" Markdown as /md.
 		path, body = "/crawl", map[string]any{"urls": []string{url}, "crawler_config": map[string]any{
 			"type": "CrawlerRunConfig", "params": map[string]any{"cache_mode": "bypass",
 				"markdown_generator": map[string]any{"type": "DefaultMarkdownGenerator", "params": map[string]any{

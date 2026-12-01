@@ -1,5 +1,3 @@
-// Repo facts for the open-source badges, read from GitHub once per build. A failed request hides the badge
-// instead of failing the build.
 const api = 'https://api.github.com/repos/TulipFarm/huntsman';
 
 async function get<T>(path: string): Promise<T | null> {

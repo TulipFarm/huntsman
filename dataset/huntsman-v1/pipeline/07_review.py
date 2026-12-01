@@ -43,10 +43,9 @@ def cmd_sample(args):
             if not k.startswith(("country:", "tier_x_page_type:", "render_x_region:")):
                 by_bucket[k].append(r["url"])
     picked = []
-    for k in sorted(by_bucket, key=lambda k: len(by_bucket[k])):  # rare buckets first
+    for k in sorted(by_bucket, key=lambda k: len(by_bucket[k])):
         have = sum(1 for u in by_bucket[k] if u in picked)
         picked += [u for u in by_bucket[k] if u not in picked][:max(0, 5 - have)]
-    # top up uniformly (ids are a hash order, so this is a random sample)
     for r in rows:
         if len(picked) >= args.n:
             break
@@ -171,7 +170,7 @@ def cmd_apply(args):
         decision = d["decision"]
         if decision == "ok" and r and "truth_text" in d and (normalize(d["truth_text"]) != normalize(r["truth_text"])
                                                               or normalize(d.get("lie_text", "")) != normalize(r["lie_text"])):
-            decision = "fix"  # edited but clicked ok
+            decision = "fix"
         conn.execute("INSERT OR REPLACE INTO reviews (url, reviewer, decision, truth_text, lie_text, note) VALUES (?,?,?,?,?,?)",
                      (url, args.reviewer, decision, d.get("truth_text") if decision == "fix" else None,
                       d.get("lie_text") if decision == "fix" else None, d.get("note")))

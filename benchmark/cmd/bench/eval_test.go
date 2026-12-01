@@ -9,7 +9,6 @@ import (
 	"testing"
 )
 
-// naiveWindowScores is the reference set arithmetic from scrape-evals.
 func naiveWindowScores(content, truth []string) (float64, float64) {
 	want := map[string]bool{}
 	for _, t := range truth {

@@ -25,16 +25,14 @@ const (
 
 var engines = []string{"huntsman", "firecrawl", "crawl4ai", "spider"}
 
-// engineDefaults are the ramp flags each engine runs with unless overridden on the command line.
 var engineDefaults = map[string]struct {
 	levels        string
 	readyTimeout  int
 	baselineLevel int
 }{
-	"huntsman": {"8,16,32,64,128,256,512", 300, 0},
-	"spider":   {"8,16,32,64,128,256,512", 300, 0},
-	"crawl4ai": {"8,16,32,64,128,256,512", 300, 0},
-	// Firecrawl does not reach 8 on the smaller machines and takes minutes to start.
+	"huntsman":  {"8,16,32,64,128,256,512", 300, 0},
+	"spider":    {"8,16,32,64,128,256,512", 300, 0},
+	"crawl4ai":  {"8,16,32,64,128,256,512", 300, 0},
 	"firecrawl": {"1,2,4,8,16,32,64", 900, 8},
 }
 
@@ -66,11 +64,7 @@ func specFor(engine string, level int, image string) engineSpec {
 	case "firecrawl":
 		s.port = 3002
 		s.env = [][2]string{
-			// /v1/scrape runs inside the API process; NuQ workers only serve crawl and batch jobs, so one is
-			// enough and each extra is an idle Node process. The page pool caps concurrency and keeps Firecrawl's
-			// default of 10 as headroom: Playwright can leak a page slot on a hung navigation.
 			{"NUQ_WORKER_COUNT", "1"}, {"MAX_CONCURRENT_PAGES", itoa(max(level, 10))},
-			// The image pins RabbitMQ to one scheduler; let it use every core.
 			{"RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS", ""},
 		}
 		if firecrawlScrapeOnly {
@@ -186,15 +180,12 @@ func containerMemNow() int64 {
 	return parseSize(f[0])
 }
 
-// Sample is one second of container usage.
 type Sample struct {
 	T        float64 `json:"t"`
 	CPUCores float64 `json:"cpu_cores"`
 	MemBytes int64   `json:"mem_bytes"`
 }
 
-// Monitor samples container CPU and memory once a second from cgroup v2, falling back to docker stats,
-// and records the biggest processes every 10 s so a memory spike can be traced to a process.
 type Monitor struct {
 	cid      string
 	cg       string
@@ -343,7 +334,6 @@ func (m *Monitor) Finish() map[string]any {
 	return res
 }
 
-// window averages the samples taken between from and to seconds after Start.
 func (m *Monitor) window(from, to float64) map[string]any {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -420,11 +410,9 @@ func readMeminfo() map[string]int64 {
 	return out
 }
 
-// runLevel scrapes every task with exactly `concurrency` requests in flight and prints progress every 10 s.
 func runLevel(engine, endpoint string, tasks []Task, concurrency, timeoutMS int, out string, mon *Monitor) map[string]any {
 	os.MkdirAll(out, 0o755)
 	rows := make([]Row, len(tasks))
-	// Page Markdown goes to a spool file until scoring, so bench's memory stays flat however many URLs a level has.
 	spoolPath := filepath.Join(out, "content.spool")
 	spool, err := os.Create(spoolPath)
 	if err != nil {
@@ -486,7 +474,6 @@ func runLevel(engine, endpoint string, tasks []Task, concurrency, timeoutMS int,
 	wall := time.Since(start).Seconds()
 	close(stopProgress)
 
-	// Score after the timed run so scoring never competes with the engine for CPU.
 	var okLat, allLat []float64
 	var success, covered int
 	var recall, precision, f1 float64
@@ -528,10 +515,8 @@ func runLevel(engine, endpoint string, tasks []Task, concurrency, timeoutMS int,
 	return summary
 }
 
-// profileSteps are the resource-profile levels: every level to 8, then about 1.5x steps.
 var profileSteps = []int{1, 2, 3, 4, 5, 6, 7, 8, 12, 16, 24, 32, 48, 64, 96, 128, 192, 256, 384, 512}
 
-// profileLevels returns the profile levels up to the capacity limit plus the next one beyond it.
 func profileLevels(limit int) []int {
 	var out []int
 	for _, l := range profileSteps {
@@ -570,7 +555,6 @@ type rampOpts struct {
 	timeoutMS     int
 }
 
-// inContainer runs work against a fresh engine container configured for level and records whether it crashed.
 func inContainer(o rampOpts, level int, dir string, work func(endpoint string, mon *Monitor) map[string]any) (map[string]any, bool) {
 	os.MkdirAll(dir, 0o755)
 	cid, endpoint := startEngine(o.engine, level, o.image, o.memory)
@@ -717,9 +701,6 @@ func cmdRamp(args []string) {
 	say("== %s: max sustainable concurrency %v; results in %s", *engine, orDash(result["max_sustainable_concurrency"]), filepath.Join(*out, "ramp.json"))
 }
 
-// searchLevels runs the levels in order until one fails or plateaus, then binary-searches the gap between
-// the last passing level and the first failing one until it is at most refine pages wide (0 = no search).
-// It returns the highest passing level, or 0.
 func searchLevels(lv []int, refine int, try func(level int) (passed, plateau bool)) int {
 	lastPass, firstFail := 0, 0
 	for _, level := range lv {
@@ -838,8 +819,6 @@ func profilePhase(o rampOpts, tasks []Task, lv []int, window, warmup time.Durati
 	return map[string]any{"seconds": window.Seconds(), "warmup_seconds": warmup.Seconds(), "levels": records}
 }
 
-// runProfileLevel keeps `concurrency` requests in flight for window, cycling through tasks in dataset order.
-// CPU, average memory and pages/s cover only the steady part after warmup; peak memory covers the whole run.
 func runProfileLevel(engine, endpoint string, tasks []Task, concurrency, timeoutMS int, window, warmup time.Duration, minURLs int, out string, mon *Monitor) map[string]any {
 	type timed struct {
 		Row

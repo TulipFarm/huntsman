@@ -9,13 +9,10 @@ import (
 	"strings"
 )
 
-// Key is a named API key. Request logs carry the name, never the token.
 type Key struct{ Name, Token string }
 
 var keyName = regexp.MustCompile(`^[a-z0-9][a-z0-9_-]{0,31}$`)
 
-// ParseKeys reads HUNTSMAN_TOKEN (one key, named "default") or HUNTSMAN_TOKENS ("name:token,..."). Setting both is an
-// error so a forgotten single token cannot outlive a key rotation.
 func ParseKeys(single, named string) ([]Key, error) {
 	single, named = strings.TrimSpace(single), strings.TrimSpace(named)
 	if single != "" && named != "" {
@@ -43,8 +40,6 @@ func ParseKeys(single, named string) ([]Key, error) {
 	return keys, nil
 }
 
-// authenticate returns the name of the key in the Authorization header. It compares against every key so the time
-// taken does not reveal which one matched.
 func (s *Service) authenticate(header string) (string, bool) {
 	if len(s.Keys) == 0 {
 		return "", true

@@ -29,8 +29,6 @@ func newConverter() *converter.Converter {
 	return conv
 }
 
-// cleanLinks removes skip-navigation anchors, fills empty links from aria-label
-// or title (such as card overlay links), and drops links that still have no text.
 func cleanLinks(_ converter.Context, doc *html.Node) {
 	var anchors []*html.Node
 	var collect func(*html.Node)
@@ -100,9 +98,6 @@ func nodeText(n *html.Node) string {
 	return b.String()
 }
 
-// unwrapLayoutTables converts HTML tables used for page layout (such as nested
-// tables, presentation tables, or borderless non-header tables) into plain
-// block rows so they render as readable text instead of wide Markdown tables.
 func unwrapLayoutTables(_ converter.Context, doc *html.Node) {
 	var tables []*html.Node
 	var collect func(*html.Node)
@@ -115,7 +110,6 @@ func unwrapLayoutTables(_ converter.Context, doc *html.Node) {
 		}
 	}
 	collect(doc)
-	// Post-order traversal ensures nested tables are unwrapped before their parents.
 	for _, tbl := range tables {
 		if tbl.Parent != nil && isLayoutTable(tbl) {
 			unwrapTable(tbl)

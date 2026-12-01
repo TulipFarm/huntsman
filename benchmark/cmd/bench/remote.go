@@ -21,7 +21,6 @@ import (
 
 const remoteDir = "bench"
 
-// prefixWriter writes each complete line as "[machine] line", optionally copying it to a file.
 type prefixWriter struct {
 	prefix string
 	buf    bytes.Buffer
@@ -62,7 +61,6 @@ func (w *prefixWriter) Flush() {
 
 func msay(m, format string, a ...any) { say("[%s] %s", m, fmt.Sprintf(format, a...)) }
 
-// streamed runs cmd with stdout and stderr shown under the machine's prefix and optionally saved to logPath.
 func streamed(m string, cmd *exec.Cmd, logPath string) error {
 	w := &prefixWriter{prefix: "[" + m + "]"}
 	if logPath != "" {
@@ -148,7 +146,6 @@ func parseEngines(arg string) []string {
 	return out
 }
 
-// followers holds the live `tail` processes so Ctrl-C can detach cleanly.
 var (
 	followMu  sync.Mutex
 	followers = map[*exec.Cmd]bool{}
@@ -264,7 +261,6 @@ func buildSelf(arch string) string {
 	out := filepath.Join(stateDir(), "bench-linux-"+arch)
 	os.MkdirAll(stateDir(), 0o700)
 	say("building the bench CLI for linux/%s", arch)
-	// Build to a private file and rename it, so parallel `bench run` processes never ship a half-written binary.
 	tmp := fmt.Sprintf("%s.%d", out, os.Getpid())
 	cmd := exec.Command("go", "build", "-trimpath", "-o", tmp, "./benchmark/cmd/bench")
 	cmd.Dir = repoRoot()
@@ -329,8 +325,6 @@ func imageFor(engine string, rf rampFlags) string {
 	return engineImages[engine]
 }
 
-// prepare puts the engine image on the VM: Huntsman and Spider are built here and copied over when the
-// VM's copy differs, Crawl4AI is pulled, and Firecrawl is built on the VM from its public images.
 func prepare(cfg Config, m, arch, engine, logPath string) error {
 	if avail, err := cfg.sshOutput(m, "df -BG --output=avail / | tail -1 | tr -dc 0-9"); err == nil {
 		if gbFree, _ := strconv.Atoi(avail); gbFree < 15 {
@@ -388,7 +382,6 @@ func buildLocal(m, engine, arch, logPath string) error {
 	return err
 }
 
-// shipImage streams `docker save | gzip` into `docker load` on the VM, reporting progress every 10 s.
 func shipImage(cfg Config, m, ref string) error {
 	msay(m, "copying %s to the VM", ref)
 	save := exec.Command("docker", "save", ref)
@@ -404,7 +397,6 @@ func shipImage(cfg Config, m, ref string) error {
 	if err := load.Start(); err != nil {
 		return err
 	}
-	// If ssh exits early (dropped connection), unblock the writer instead of hanging on the pipe.
 	loadDone := make(chan error, 1)
 	go func() {
 		err := load.Wait()
@@ -480,7 +472,6 @@ func upload(cfg Config, m string, files map[string]string) error {
 	return nil
 }
 
-// follow streams the remote ramp log until the ramp process exits.
 func follow(cfg Config, m, e string) {
 	pidFile := fmt.Sprintf("%s/results/%s/%s.pid", remoteDir, m, e)
 	logFile := fmt.Sprintf("%s/results/%s/%s.log", remoteDir, m, e)
@@ -494,7 +485,6 @@ func follow(cfg Config, m, e string) {
 	followMu.Unlock()
 }
 
-// fetch copies a finished (or partial) ramp from the VM into benchmark/results/matrix/<machine>/.
 func fetch(cfg Config, m, e string) error {
 	os.MkdirAll(matrixDir(), 0o755)
 	tmp, err := os.MkdirTemp(matrixDir(), ".fetch-")
@@ -516,7 +506,6 @@ func fetch(cfg Config, m, e string) error {
 	}
 	local := filepath.Join(matrixDir(), m)
 	os.MkdirAll(local, 0o755)
-	// An unfinished ramp goes to <engine>.partial so it never replaces a complete earlier result.
 	complete := fileExists(filepath.Join(tmp, m, e, "ramp.json"))
 	dst, logName := filepath.Join(local, e), e+".log"
 	if !complete {
@@ -544,7 +533,6 @@ func fetch(cfg Config, m, e string) error {
 	return nil
 }
 
-// runningEngines lists engines whose ramp process is alive on the machine.
 func runningEngines(cfg Config, m string) []string {
 	out, _ := cfg.sshOutput(m, fmt.Sprintf(`cd %s/results/%s 2>/dev/null || exit 0
 for f in *.pid; do [ -f "$f" ] && kill -0 "$(cat "$f")" 2>/dev/null && echo "${f%%.pid}"; done; true`, remoteDir, m))
