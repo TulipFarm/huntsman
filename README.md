@@ -1,4 +1,8 @@
 <p align="center">
+  <a href="https://tulipfarm.ai"><img src=".github/assets/tulipfarm-banner.svg" alt="A TulipFarm open-source project. TulipFarm: build and run your business operations with agents." width="100%"></a>
+</p>
+
+<p align="center">
   <img src=".github/assets/banner.png" alt="Huntsman: a self-hosted web scraper that turns any web page into clean Markdown" width="100%">
 </p>
 
