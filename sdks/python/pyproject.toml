@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "huntsman-sdk"
+version = "0.1.0"
+description = "Python HTTP client SDK for Huntsman"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.10"
+dependencies = [
+  "httpx>=0.27",
+]
+
+[project.urls]
+Homepage = "https://huntsman.tulipfarm.ai"
+Repository = "https://github.com/TulipFarm/huntsman"
+Issues = "https://github.com/TulipFarm/huntsman/issues"
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]

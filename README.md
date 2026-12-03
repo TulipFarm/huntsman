@@ -172,6 +172,17 @@ It uses the same bearer tokens as the REST API. Most clients take a URL and head
 With Claude Code: `claude mcp add --transport http huntsman http://localhost:8080/mcp --header "Authorization: Bearer <token>"`.
 Set `HUNTSMAN_MCP=false` to turn the endpoint off.
 
+### SDKs
+
+Official client SDKs live in [`sdks/`](sdks/):
+
+| Language | Package | Path |
+|---|---|---|
+| TypeScript / Node | `@tulipfarm/huntsman-sdk` | [`sdks/typescript/`](sdks/typescript/) |
+| Python | `huntsman-sdk` | [`sdks/python/`](sdks/python/) |
+| Rust | `huntsman-rs` | [`sdks/rust/`](sdks/rust/) |
+| Go | `github.com/tulipfarm/huntsman/sdks/go` | [`sdks/go/`](sdks/go/) |
+
 ### Coming from Firecrawl
 
 Point your client at Huntsman's base URL and keep using `/v1/scrape`. Huntsman deliberately does less: it returns

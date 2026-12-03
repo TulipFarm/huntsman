@@ -29,3 +29,11 @@ __pycache__/
 .DS_Store
 
 /dist/
+/node_modules/
+/sdks/typescript/node_modules/
+/sdks/typescript/dist/
+/sdks/rust/target/
+/sdks/python/build/
+/sdks/python/dist/
+*.egg-info/
+
