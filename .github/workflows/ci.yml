@@ -69,3 +69,38 @@ jobs:
           python-version: "3.12"
       - run: python -m py_compile dataset/eval.py dataset/huntsman-v1/pipeline/*.py
       - run: bash -n dataset/huntsman-v1/pipeline/run.sh
+
+  sdks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - uses: pnpm/action-setup@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Go SDK
+        working-directory: sdks/go
+        run: |
+          go vet ./...
+          go test -race -count=1 ./...
+      - name: TypeScript SDK
+        working-directory: sdks/typescript
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm run build
+          pnpm test
+      - name: Python SDK
+        working-directory: sdks/python
+        run: PYTHONPATH=src python -W error -m unittest discover -s tests -v
+      - name: Rust SDK
+        working-directory: sdks/rust
+        run: |
+          cargo fmt --check
+          cargo clippy --all-targets -- -D warnings
+          cargo test

@@ -18,6 +18,7 @@ USAGE
 
 for arg in "$@"; do
   case "$arg" in
+    --) ;;
     auto | patch | minor | major) bump=$arg ;;
     v[0-9]* | [0-9]*)
       version=${arg#v}

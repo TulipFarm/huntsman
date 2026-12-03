@@ -1,0 +1,40 @@
+{
+  "name": "@tulipfarm/huntsman-sdk",
+  "version": "0.1.0",
+  "description": "TypeScript HTTP client SDK for Huntsman",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/TulipFarm/huntsman.git",
+    "directory": "sdks/typescript"
+  },
+  "type": "module",
+  "packageManager": "pnpm@11.5.3",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "prepublishOnly": "pnpm run build",
+    "test": "node --test test/client.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.0"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "Apache-2.0"
+}
