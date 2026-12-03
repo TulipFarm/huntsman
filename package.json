@@ -5,6 +5,16 @@
   "scripts": {
     "release": "./scripts/release.sh",
     "release:site": "pnpm --dir site run deploy",
+    "release:sdk:rust": "./scripts/release-sdk-rust.sh",
+    "release:sdk:ts": "./scripts/release-sdk-ts.sh",
+    "release:sdk:python": "./scripts/release-sdk-python.sh",
+    "release:sdk:go": "./scripts/release-sdk-go.sh",
+    "release:sdks": "./scripts/release-sdks.sh",
+    "sdk:ts:build": "pnpm --dir sdks/typescript run build",
+    "sdk:ts:test": "pnpm --dir sdks/typescript test",
+    "sdk:python:test": "uv run --isolated --directory sdks/python --extra dev pytest",
+    "sdk:rust:test": "cargo test --manifest-path sdks/rust/Cargo.toml --locked",
+    "sdk:go:test": "go -C sdks/go test -race ./...",
     "site:dev": "pnpm --dir site dev",
     "site:build": "pnpm --dir site run build",
     "site:preview": "pnpm --dir site run preview"

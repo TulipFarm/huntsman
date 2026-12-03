@@ -1,0 +1,22 @@
+[package]
+name = "huntsman-rs"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Rust HTTP client SDK for Huntsman"
+license = "Apache-2.0"
+readme = "README.md"
+homepage = "https://huntsman.tulipfarm.ai"
+repository = "https://github.com/TulipFarm/huntsman"
+keywords = ["huntsman", "scraper", "markdown", "crawler", "sdk"]
+categories = ["api-bindings", "asynchronous"]
+
+[dependencies]
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+tokio = { version = "1", features = ["time"] }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["full"] }

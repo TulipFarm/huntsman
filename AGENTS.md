@@ -11,7 +11,7 @@ Open-source (Apache-2.0), self-hosted Go web scraper that renders JavaScript wit
 3. **Fail loudly on unknown API fields:** reject unknown JSON request fields so typos return client errors.
 4. **Firecrawl `/v1` API compatibility:** preserve `/v1/scrape`, `/v1/batch`, `/v1/jobs/{id}`, `/v1/crawl`, `/v1/crawl/{id}`, `/mcp`, and `/health` response fields and status codes.
 5. **Single binary + SQLite:** do not add Redis, Playwright, or Chrome runtime requirements.
-6. **Releases use `pnpm release` (or `make release`):** never tag releases or hand-edit `CHANGELOG.md` (`git-cliff` derives versions/changelogs from Conventional Commits). Deploy `site/` via `pnpm release:site`.
+6. **Releases use root `pnpm release` scripts:** release the server/image via `pnpm release` (or `make release`), and SDKs via `pnpm release:sdk:rust`, `pnpm release:sdk:ts`, `pnpm release:sdk:python`, `pnpm release:sdk:go`, or `pnpm release:sdks` (all SDK scripts support `--dry-run`) — never tag releases or hand-edit `CHANGELOG.md` (`git-cliff` derives versions/changelogs from Conventional Commits). Deploy `site/` via `pnpm release:site`.
 7. **No code comments:** `python3 scripts/check-comments.py` (`scripts/comments-baseline.json`) bans non-directive comments across `.go`, `.py`, `.sh`, `.ts`, `.js`, `.mjs`, `.rs`. Keep only shebangs and compiler/linter directives (`//go:embed`, `//go:generate`, `//go:build`, `# shellcheck`, `# noqa`, `@ts-expect-error`). Record architectural decisions in `docs/adr/`.
 
 ## Repository Layout
@@ -19,12 +19,13 @@ Open-source (Apache-2.0), self-hosted Go web scraper that renders JavaScript wit
 ```
 src/cmd/huntsman/   HTTP & MCP server entry point
 src/internal/       Scraper engine, SSRF dialer, robots, SQLite queue/cache
+sdks/               Official client SDKs (typescript, python, rust, go)
 benchmark/          Speed, memory & accuracy benchmarks
 dataset/            URL benchmark datasets & `eval.py` scorer
 docs/adr/           Architecture Decision Records
 site/               `huntsman.tulipfarm.ai` Astro landing page, `install.sh`, `install.md`
 packaging/          `huntsman` CLI wrapper for release archives
-scripts/            package.sh, release.sh, check-comments.py
+scripts/            package.sh, release.sh, release-sdk-*.sh, release-sdks.sh, check-comments.py
 ```
 
 ## Commands
