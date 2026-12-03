@@ -294,4 +294,22 @@ licenses: the Lightpanda browser (AGPL-3.0, unmodified, run as a separate proces
 (GPLv3 / CC BY-SA 3.0). The Firecrawl dataset is MIT and the Huntsman dataset is CC BY 4.0. See [NOTICE](NOTICE) for
 details.
 
-<p align="center"><sub>Built by <a href="https://tulipfarm.ai">TulipFarm</a>.</sub></p>
+---
+
+## More from TulipFarm
+
+<p align="center">
+  <a href="https://tulipfarm.ai">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://tulipfarm.ai/banners/tulipfarm-readme-footer-dark.svg" />
+      <img src="https://tulipfarm.ai/banners/tulipfarm-readme-footer.svg" alt="TulipFarm — Build and run business operations with agents" width="100%" />
+    </picture>
+  </a>
+</p>
+
+| Project | Description |
+| --- | --- |
+| [**TulipFarm**](https://github.com/TulipFarm/tulipfarm) | Open-source workspace for business operations with agents, records, knowledge & workflows |
+| [**Keep**](https://github.com/TulipFarm/keep) | Open-source memory and knowledge server for AI agents, written in Rust |
+| [**Spawnbox**](https://github.com/TulipFarm/spawnbox) | Self-hosted microVM sandboxes (Firecracker & gVisor) for AI agents, written in Rust |
+| [**Sprõut**](https://github.com/TulipFarm/sprout) | Accessible React 19 + Base UI + Tailwind CSS 4 component library |
