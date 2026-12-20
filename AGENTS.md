@@ -2,11 +2,11 @@
 
 `CLAUDE.md` symlinks `AGENTS.md` — always edit `AGENTS.md`.
 
-Open-source (Apache-2.0), self-hosted Go web scraper that renders JavaScript with Lightpanda, strips ads/trackers/cookie banners, and serves a Firecrawl-compatible `/v1` HTTP API and `/mcp` server from a single Go binary with a SQLite queue/cache.
+Open-source (MIT), self-hosted Go web scraper that renders JavaScript with Lightpanda, strips ads/trackers/cookie banners, and serves a Firecrawl-compatible `/v1` HTTP API and `/mcp` server from a single Go binary with a SQLite queue/cache.
 
 ## Architectural Invariants
 
-1. **Strictly OSS-clean:** public Apache-2.0 repository — never include private product details, internal tickets, credentials, or internal links.
+1. **Strictly OSS-clean:** public MIT repository — never include private product details, internal tickets, credentials, or internal links.
 2. **SSRF & robots safety by default:** block private, loopback, and link-local addresses at dial time unless `HUNTSMAN_ALLOW_PRIVATE=true`; obey `robots.txt` unless `HUNTSMAN_OBEY_ROBOTS=false`.
 3. **Fail loudly on unknown API fields:** reject unknown JSON request fields so typos return client errors.
 4. **Firecrawl `/v1` API compatibility:** preserve `/v1/scrape`, `/v1/batch`, `/v1/jobs/{id}`, `/v1/crawl`, `/v1/crawl/{id}`, `/mcp`, and `/health` response fields and status codes.

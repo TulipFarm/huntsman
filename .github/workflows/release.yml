@@ -141,7 +141,7 @@ jobs:
             type=raw,value=latest
           labels: |
             org.opencontainers.image.title=Huntsman
-            org.opencontainers.image.licenses=Apache-2.0
+            org.opencontainers.image.licenses=MIT
             org.opencontainers.image.url=https://github.com/TulipFarm/huntsman
             org.opencontainers.image.revision=${{ steps.commit.outputs.sha }}
       # Images go out before the tag: if a later step fails, no tag exists, and running the release again rebuilds

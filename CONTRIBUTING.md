@@ -27,4 +27,4 @@ Thanks for helping. Issues and pull requests are welcome at
 
 ## License
 
-By contributing, you agree that your contributions are licensed under the [Apache-2.0](LICENSE) license.
+By contributing, you agree that your contributions are licensed under the [MIT](LICENSE) license.

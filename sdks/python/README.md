@@ -2,7 +2,7 @@
 
 [![PyPI](https://img.shields.io/pypi/v/huntsman-sdk?style=flat-square&color=188038)](https://pypi.org/project/huntsman-sdk/)
 [![Python >= 3.10](https://img.shields.io/badge/python-%3E%3D3.10-188038?style=flat-square)](https://www.python.org)
-[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-0a0a0a?style=flat-square)](https://github.com/TulipFarm/huntsman/blob/main/LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-0a0a0a?style=flat-square)](https://github.com/TulipFarm/huntsman/blob/main/LICENSE)
 
 Python HTTP client SDK for [Huntsman](https://huntsman.tulipfarm.ai) — the self-hosted web scraper powered by Go and Lightpanda. Includes both synchronous (`HuntsmanClient`) and asynchronous (`AsyncHuntsmanClient`) clients with typed dataclasses.
 
@@ -145,7 +145,7 @@ except HuntsmanError as err:
 
 ## License
 
-Apache-2.0. See [LICENSE](https://github.com/TulipFarm/huntsman/blob/main/LICENSE).
+MIT. See [LICENSE](https://github.com/TulipFarm/huntsman/blob/main/LICENSE).
 
 ---
 
