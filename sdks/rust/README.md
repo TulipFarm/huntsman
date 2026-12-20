@@ -2,7 +2,7 @@
 
 [![crates.io](https://img.shields.io/crates/v/huntsman-rs?style=flat-square&color=188038&logo=rust)](https://crates.io/crates/huntsman-rs)
 [![docs.rs](https://img.shields.io/docsrs/huntsman-rs?style=flat-square)](https://docs.rs/huntsman-rs)
-[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-0a0a0a?style=flat-square)](https://github.com/TulipFarm/huntsman/blob/main/LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-0a0a0a?style=flat-square)](https://github.com/TulipFarm/huntsman/blob/main/LICENSE)
 
 Async Rust HTTP client SDK for [Huntsman](https://huntsman.tulipfarm.ai) — the self-hosted web scraper powered by Go and Lightpanda. Built on `reqwest` (`rustls-tls`) and `tokio`.
 
@@ -166,7 +166,7 @@ match client.scrape(&ScrapeRequest::new("https://example.com")).await {
 
 ## License
 
-Apache-2.0. See [LICENSE](https://github.com/TulipFarm/huntsman/blob/main/LICENSE).
+MIT. See [LICENSE](https://github.com/TulipFarm/huntsman/blob/main/LICENSE).
 
 ---
 

@@ -8,7 +8,7 @@
   <a href="https://github.com/TulipFarm/huntsman/pkgs/container/huntsman"><img alt="Container image" src="https://img.shields.io/badge/ghcr.io-tulipfarm%2Fhuntsman-2f9e6b?logo=docker&logoColor=white"></a>
   <a href="go.mod"><img alt="Go version" src="https://img.shields.io/github/go-mod/go-version/TulipFarm/huntsman?filename=go.mod&color=2f9e6b"></a>
   <a href="https://huggingface.co/datasets/tulipfarmai/huntsman-scrape-dataset-v1"><img alt="Dataset on Hugging Face" src="https://img.shields.io/badge/Hugging%20Face-huntsman--scrape--dataset--v1-2f9e6b?logo=huggingface&logoColor=white"></a>
-  <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-2f9e6b"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-2f9e6b"></a>
 </p>
 
 <p align="center">
@@ -289,7 +289,7 @@ Issues and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) an
 
 ## License
 
-Huntsman is licensed under [Apache-2.0](LICENSE). The Docker image and release archives also ship third-party components under their own
+Huntsman is licensed under [MIT](LICENSE). The Docker image and release archives also ship third-party components under their own
 licenses: the Lightpanda browser (AGPL-3.0, unmodified, run as a separate process) and the EasyList filter lists
 (GPLv3 / CC BY-SA 3.0). The Firecrawl dataset is MIT and the Huntsman dataset is CC BY 4.0. See [NOTICE](NOTICE) for
 details.

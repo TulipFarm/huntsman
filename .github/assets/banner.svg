@@ -1,6 +1,6 @@
 <svg viewBox="0 0 1280 440" width="1280" height="440" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="t d">
 <title id="t">Huntsman</title>
-<desc id="d">A huntsman spider on its web beside the words Huntsman: turn any web page into clean Markdown. Self-hosted, Firecrawl-compatible, powered by Lightpanda, Apache-2.0.</desc>
+<desc id="d">A huntsman spider on its web beside the words Huntsman: turn any web page into clean Markdown. Self-hosted, Firecrawl-compatible, powered by Lightpanda, MIT.</desc>
 <defs>
 <style>@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Inter:wght@400;500;600&amp;family=Geist+Mono:wght@400;500;600&amp;display=swap');</style>
 <radialGradient id="glow" cx="0.781" cy="0.536" r="0.55"><stop offset="0" stop-color="#146c2f" stop-opacity="0.55"/><stop offset="0.55" stop-color="#146c2f" stop-opacity="0.12"/><stop offset="1" stop-color="#146c2f" stop-opacity="0"/></radialGradient>
@@ -147,7 +147,7 @@
 <rect x="276" y="318" width="176" height="34" rx="17" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.16"/>
 <text x="364" y="340" fill="#e4e5ea" text-anchor="middle">Lightpanda-powered</text>
 <rect x="464" y="318" width="120" height="34" rx="17" fill="#146c2f" stroke="#75ce8e" stroke-opacity="0.5"/>
-<text x="524" y="340" fill="#ffffff" text-anchor="middle">Apache-2.0</text>
+<text x="524" y="340" fill="#ffffff" text-anchor="middle">MIT</text>
 </g>
 </g>
 </svg>

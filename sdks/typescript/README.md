@@ -1,7 +1,7 @@
 # `@tulipfarm/huntsman-sdk`
 
 [![npm](https://img.shields.io/npm/v/@tulipfarm/huntsman-sdk?style=flat-square&color=188038)](https://www.npmjs.com/package/@tulipfarm/huntsman-sdk)
-[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-0a0a0a?style=flat-square)](https://github.com/TulipFarm/huntsman/blob/main/LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-0a0a0a?style=flat-square)](https://github.com/TulipFarm/huntsman/blob/main/LICENSE)
 [![Node >= 20](https://img.shields.io/badge/node-%3E%3D20-188038?style=flat-square)](https://nodejs.org)
 
 Zero-dependency TypeScript & JavaScript HTTP client SDK for [Huntsman](https://huntsman.tulipfarm.ai) — the self-hosted web scraper powered by Go and Lightpanda.
@@ -150,7 +150,7 @@ try {
 
 ## License
 
-Apache-2.0. See [LICENSE](https://github.com/TulipFarm/huntsman/blob/main/LICENSE).
+MIT. See [LICENSE](https://github.com/TulipFarm/huntsman/blob/main/LICENSE).
 
 ---
 

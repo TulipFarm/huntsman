@@ -2,7 +2,7 @@
 
 [![Go Reference](https://pkg.go.dev/badge/github.com/tulipfarm/huntsman/sdks/go.svg)](https://pkg.go.dev/github.com/tulipfarm/huntsman/sdks/go)
 [![Go >= 1.24](https://img.shields.io/badge/go-%3E%3D1.24-188038?style=flat-square&logo=go&logoColor=white)](https://go.dev)
-[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-0a0a0a?style=flat-square)](https://github.com/TulipFarm/huntsman/blob/main/LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-0a0a0a?style=flat-square)](https://github.com/TulipFarm/huntsman/blob/main/LICENSE)
 
 Zero-dependency Go HTTP client SDK for [Huntsman](https://huntsman.tulipfarm.ai) — the self-hosted web scraper powered by Go and Lightpanda. Uses only the Go standard library.
 
@@ -169,7 +169,7 @@ if errors.As(err, &herr) {
 
 ## License
 
-Apache-2.0. See [LICENSE](https://github.com/TulipFarm/huntsman/blob/main/LICENSE).
+MIT. See [LICENSE](https://github.com/TulipFarm/huntsman/blob/main/LICENSE).
 
 ---
 
