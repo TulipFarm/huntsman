@@ -151,7 +151,7 @@ func (b *Browser) start() error {
 }
 
 func open(parent context.Context, address string) session {
-	alloc, closeAlloc := remote.NewAllocator(parent, address, remote.NoModifyURL)
+	alloc, closeAlloc := remote.NewAllocator(parent, address)
 	tab, closeTab := chromedp.NewContext(alloc)
 	cancel := func() { closeTab(); closeAlloc() }
 	timeout := time.AfterFunc(15*time.Second, cancel)
