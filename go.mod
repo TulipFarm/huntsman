@@ -3,11 +3,11 @@ module github.com/tulipfarm/huntsman
 go 1.27
 
 require (
-	github.com/JohannesKaufmann/html-to-markdown/v2 v2.5.2
+	github.com/JohannesKaufmann/html-to-markdown/v2 v2.5.3
 	github.com/bogdanfinn/fhttp v0.7.4
 	github.com/bogdanfinn/tls-client v1.18.1
-	github.com/chromedp/cdproto v0.162.2
-	github.com/chromedp/chromedp v0.24.8
+	github.com/chromedp/cdproto v0.162.7
+	github.com/chromedp/chromedp v0.25.0
 	github.com/ledongthuc/pdf v0.0.0-20261020125853-5e46805f718e
 	github.com/modelcontextprotocol/go-sdk v1.9.1
 	golang.org/x/net v0.65.0
@@ -15,7 +15,7 @@ require (
 )
 
 require (
-	github.com/JohannesKaufmann/dom v0.3.1 // indirect
+	github.com/JohannesKaufmann/dom v0.3.2 // indirect
 	github.com/andybalholm/brotli v1.3.0 // indirect
 	github.com/bdandy/go-errors v1.2.2 // indirect
 	github.com/bdandy/go-socks4 v1.2.3 // indirect
